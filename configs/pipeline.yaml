@@ -1,0 +1,21 @@
+storage:
+  backend: local
+  base_path: data
+  bucket: null
+  endpoint_url: null
+  prefix: ""
+
+# Relative to storage.base_path (e.g. data/source, data/raw, ...)
+paths:
+  source_dir: source
+  raw: raw
+  quarantine: quarantine
+  curated: curated
+  meta: meta
+
+pipeline:
+  chunk_size: 50000
+  fail_on_schema_drift: true
+
+thresholds:
+  max_quarantine_pct: 5.0
