@@ -1,0 +1,49 @@
+name: airports
+version: 1
+columns:
+  - name: id
+    dtype: int
+    nullable: false
+    min: 1
+  - name: ident
+    dtype: string
+    nullable: false
+  - name: type
+    dtype: string
+    nullable: false
+    allowed_values:
+      - heliport
+      - small_airport
+      - closed
+      - seaplane_base
+      - medium_airport
+      - balloonport
+      - large_airport
+  - name: name
+    dtype: string
+    nullable: false
+  - name: latitude_deg
+    dtype: float
+    nullable: false
+    min: -90.0
+    max: 90.0
+  - name: longitude_deg
+    dtype: float
+    nullable: false
+    min: -180.0
+    max: 180.0
+  - name: iso_country
+    dtype: string
+    nullable: true
+  - name: iso_region
+    dtype: string
+    nullable: false
+  - name: municipality
+    dtype: string
+    nullable: true
+  - name: iata_code
+    dtype: string
+    nullable: true
+  - name: icao_code
+    dtype: string
+    nullable: true

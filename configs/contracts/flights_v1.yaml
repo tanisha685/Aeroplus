@@ -1,0 +1,134 @@
+name: flights
+version: 1
+columns:
+  - name: Year
+    dtype: int
+    nullable: false
+    min: 1987
+    max: 2100
+  - name: Quarter
+    dtype: int
+    nullable: false
+    min: 1
+    max: 4
+  - name: Month
+    dtype: int
+    nullable: false
+    min: 1
+    max: 12
+  - name: DayofMonth
+    dtype: int
+    nullable: false
+    min: 1
+    max: 31
+  - name: DayOfWeek
+    dtype: int
+    nullable: false
+    min: 1
+    max: 7
+  - name: FlightDate
+    dtype: date
+    nullable: false
+  - name: Reporting_Airline
+    dtype: string
+    nullable: false
+  - name: Flight_Number_Reporting_Airline
+    dtype: int
+    nullable: false
+    min: 1
+    max: 9999
+  - name: Tail_Number
+    dtype: string
+    nullable: true
+  - name: OriginAirportID
+    dtype: int
+    nullable: false
+    min: 1
+  - name: Origin
+    dtype: string
+    nullable: false
+  - name: DestAirportID
+    dtype: int
+    nullable: false
+    min: 1
+  - name: Dest
+    dtype: string
+    nullable: false
+  - name: CRSDepTime
+    dtype: int
+    nullable: false
+    min: 0
+    max: 2400
+  - name: DepTime
+    dtype: int
+    nullable: true
+    min: 0
+    max: 2400
+  - name: DepDelay
+    dtype: float
+    nullable: true
+  - name: CRSArrTime
+    dtype: int
+    nullable: false
+    min: 0
+    max: 2400
+  - name: ArrTime
+    dtype: int
+    nullable: true
+    min: 0
+    max: 2400
+  - name: ArrDelay
+    dtype: float
+    nullable: true
+  - name: Cancelled
+    dtype: float
+    nullable: false
+    min: 0.0
+    max: 1.0
+    allowed_values: [0.0, 1.0]
+  - name: CancellationCode
+    dtype: string
+    nullable: true
+    allowed_values: ["A", "B", "C", "D"]
+  - name: Diverted
+    dtype: float
+    nullable: false
+    min: 0.0
+    max: 1.0
+    allowed_values: [0.0, 1.0]
+  - name: CRSElapsedTime
+    dtype: float
+    nullable: false
+    min: 0.0
+  - name: ActualElapsedTime
+    dtype: float
+    nullable: true
+    min: 0.0
+  - name: AirTime
+    dtype: float
+    nullable: true
+    min: 0.0
+  - name: Distance
+    dtype: float
+    nullable: false
+    min: 0.0
+  - name: CarrierDelay
+    dtype: float
+    nullable: true
+    min: 0.0
+  - name: WeatherDelay
+    dtype: float
+    nullable: true
+    min: 0.0
+  - name: NASDelay
+    dtype: float
+    nullable: true
+    min: 0.0
+  - name: SecurityDelay
+    dtype: float
+    nullable: true
+    min: 0.0
+  - name: LateAircraftDelay
+    dtype: float
+    nullable: true
+    min: 0.0
