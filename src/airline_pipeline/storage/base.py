@@ -3,6 +3,7 @@
 import ntpath
 from abc import ABC, abstractmethod
 from pathlib import PurePosixPath
+from typing import BinaryIO
 
 from airline_pipeline.utils.exceptions import StorageError
 
@@ -54,6 +55,14 @@ class Storage(ABC):
     @abstractmethod
     def exists(self, key: str) -> bool:
         """Return True if the object at key exists."""
+
+    @abstractmethod
+    def dir_exists(self, prefix: str) -> bool:
+        """Return True if the directory or prefix exists."""
+
+    @abstractmethod
+    def open_read(self, key: str) -> BinaryIO:
+        """Open key for streamed binary reading in chunks."""
 
     @abstractmethod
     def read_bytes(self, key: str) -> bytes:

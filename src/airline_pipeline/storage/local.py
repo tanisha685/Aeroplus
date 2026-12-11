@@ -4,6 +4,7 @@ import os
 import shutil
 import tempfile
 from pathlib import Path
+from typing import BinaryIO
 
 from airline_pipeline.storage.base import Storage, validate_storage_key
 from airline_pipeline.utils.exceptions import StorageError
@@ -41,6 +42,28 @@ class LocalStorage(Storage):
         """Return True if a file exists at key."""
         target = self._resolve_key(key)
         return target.is_file()
+
+    def dir_exists(self, prefix: str) -> bool:
+        """Return True if the directory for prefix exists inside storage root."""
+        normalized = validate_storage_key(prefix, allow_empty=True).rstrip("/")
+        if normalized == "":
+            return self._root.is_dir()
+        candidate = (self._root / normalized).resolve()
+        if not candidate.is_relative_to(self._root):
+            raise StorageError(
+                f"Invalid storage prefix '{prefix}': resolves outside storage root."
+            )
+        return candidate.is_dir()
+
+    def open_read(self, key: str) -> BinaryIO:
+        """Open key for streamed binary reading in chunks."""
+        target = self._resolve_key(key)
+        try:
+            return target.open("rb")
+        except OSError as exc:
+            raise StorageError(
+                f"Failed to open key '{key}' for reading: {exc}"
+            ) from exc
 
     def read_bytes(self, key: str) -> bytes:
         """Read and return raw bytes from key."""

@@ -196,3 +196,24 @@ def test_json_and_parquet_helpers_round_trip(backend: str, tmp_path: Path) -> No
     loaded = read_parquet(storage, "curated/flights.parquet")
 
     pd.testing.assert_frame_equal(loaded, df)
+
+
+@pytest.mark.parametrize("backend", ["local", "s3"])
+def test_open_read_supports_chunked_reads(backend: str, tmp_path: Path) -> None:
+    """open_read returns a binary stream readable in chunks on both backends."""
+    storage = _make_storage(backend, tmp_path)
+    payload = b"0123456789abcdef" * 10
+    storage.write_bytes("raw/stream.bin", payload)
+
+    assert storage.dir_exists("raw/") is True
+    assert storage.dir_exists("nonexistent/") is False
+
+    chunks: list[bytes] = []
+    with storage.open_read("raw/stream.bin") as stream:
+        while chunk := stream.read(13):
+            chunks.append(chunk)
+
+    assert b"".join(chunks) == payload
+
+    with pytest.raises(StorageError, match="raw/missing.bin"):
+        storage.open_read("raw/missing.bin")

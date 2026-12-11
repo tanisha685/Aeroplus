@@ -1,7 +1,7 @@
 """S3-compatible object storage backend built on s3fs/fsspec."""
 
 from posixpath import dirname
-from typing import Any
+from typing import Any, BinaryIO
 
 import s3fs
 from fsspec import AbstractFileSystem
@@ -79,6 +79,28 @@ class S3Storage(Storage):
         except Exception as exc:
             raise StorageError(
                 f"Failed to check existence of key '{key}': {exc}"
+            ) from exc
+
+    def dir_exists(self, prefix: str) -> bool:
+        """Return True if any directory or objects exist at prefix."""
+        normalized = validate_storage_key(prefix, allow_empty=True).rstrip("/")
+        base_root = self._base_root()
+        target = f"{base_root}/{normalized}" if normalized else base_root
+        try:
+            return bool(self._fs.exists(target))
+        except Exception as exc:
+            raise StorageError(
+                f"Failed to check prefix existence '{prefix}': {exc}"
+            ) from exc
+
+    def open_read(self, key: str) -> BinaryIO:
+        """Open key for streamed binary reading in chunks."""
+        path = self._full_path(key)
+        try:
+            return self._fs.open(path, "rb")  # type: ignore[return-value]
+        except Exception as exc:
+            raise StorageError(
+                f"Failed to open key '{key}' for reading: {exc}"
             ) from exc
 
     def read_bytes(self, key: str) -> bytes:
