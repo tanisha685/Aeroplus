@@ -143,6 +143,11 @@ def clean_flights(df: pd.DataFrame) -> pd.DataFrame:
         if col in out.columns:
             out[col] = _clean_string_series(out[col], uppercase=True)
 
+    if "flight_date" in out.columns and "crs_dep_time" in out.columns:
+        out["crs_dep_ts"] = build_departure_timestamp(
+            out["flight_date"], out["crs_dep_time"]
+        )
+
     unparseable_times = 0
     for col in _FLIGHT_TIME_COLS:
         if col in out.columns:
@@ -190,7 +195,14 @@ def clean_airports(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def add_derived_columns(df: pd.DataFrame) -> pd.DataFrame:
-    """Add calendar, route, timestamp, and delay columns without mutating input."""
+    """Add calendar, route, timestamp, and delay columns without mutating input.
+
+    Reuses an existing ``crs_dep_ts`` column computed by ``clean_flights`` so
+    raw ``2400`` departures retain their +1 day rollover. If ``crs_dep_ts`` is
+    absent, falls back to building it from ``flight_date`` and ``crs_dep_time``
+    (note: this fallback cannot distinguish ``2400`` from ``0000`` once
+    ``crs_dep_time`` has been normalized to ``"00:00"``).
+    """
     out = df.copy()
 
     flight_dates = pd.to_datetime(out["flight_date"], errors="coerce")
@@ -203,8 +215,13 @@ def add_derived_columns(df: pd.DataFrame) -> pd.DataFrame:
     dest = out["dest"].astype("string")
     out["route"] = (origin + "-" + dest).astype("string")
 
-    out["crs_dep_ts"] = build_departure_timestamp(flight_dates, out["crs_dep_time"])
-    out["dep_hour"] = out["crs_dep_ts"].dt.hour.astype("Int64")
+    if "crs_dep_ts" not in out.columns:
+        out["crs_dep_ts"] = build_departure_timestamp(flight_dates, out["crs_dep_time"])
+
+    dep_hour_str = (
+        out["crs_dep_time"].astype("string").str.extract(r"^(\d{2}):\d{2}$")[0]
+    )
+    out["dep_hour"] = pd.to_numeric(dep_hour_str, errors="coerce").astype("Int64")
 
     arr_delay = pd.to_numeric(out["arr_delay"], errors="coerce")
     valid_delay = arr_delay.notna()

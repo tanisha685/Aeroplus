@@ -244,6 +244,54 @@ def test_clean_airports_basic_behavior() -> None:
     assert pd.isna(cleaned["municipality"].iloc[0])
 
 
+def test_clean_flights_crs_dep_2400_rollover_preserved() -> None:
+    """CRSDepTime=2400 rolls crs_dep_ts to next day while crs_dep_time is '00:00'."""
+    raw = pd.DataFrame(
+        {
+            "Year": [2025],
+            "Quarter": [1],
+            "Month": [1],
+            "DayofMonth": [31],
+            "DayOfWeek": [5],
+            "FlightDate": ["2025-01-31"],
+            "Reporting_Airline": ["AA"],
+            "Flight_Number_Reporting_Airline": [101],
+            "Tail_Number": ["N104NN"],
+            "OriginAirportID": [12478],
+            "Origin": ["JFK"],
+            "DestAirportID": [12892],
+            "Dest": ["LAX"],
+            "CRSDepTime": [2400],
+            "DepTime": [2400.0],
+            "DepDelay": [0.0],
+            "CRSArrTime": [300],
+            "ArrTime": [300.0],
+            "ArrDelay": [0.0],
+            "Cancelled": [0.0],
+            "CancellationCode": [None],
+            "Diverted": [0.0],
+            "CRSElapsedTime": [360.0],
+            "ActualElapsedTime": [360.0],
+            "AirTime": [330.0],
+            "Distance": [2475.0],
+            "CarrierDelay": [None],
+            "WeatherDelay": [None],
+            "NASDelay": [None],
+            "SecurityDelay": [None],
+            "LateAircraftDelay": [None],
+        }
+    )
+
+    cleaned = clean_flights(raw)
+    assert cleaned["crs_dep_time"].iloc[0] == "00:00"
+    assert cleaned["crs_dep_ts"].iloc[0] == pd.Timestamp("2025-02-01 00:00:00")
+
+    derived = add_derived_columns(cleaned)
+    assert derived["crs_dep_time"].iloc[0] == "00:00"
+    assert derived["crs_dep_ts"].iloc[0] == pd.Timestamp("2025-02-01 00:00:00")
+    assert derived["dep_hour"].iloc[0] == 0
+
+
 @pytest.mark.skipif(
     not FLIGHTS_CSV.is_file(),
     reason="Real BTS flights CSV not present in data/source/.",
